@@ -2,13 +2,15 @@
 
 Hands-on investigation write-ups from blue team labs and challenges. Each one
 reconstructs an attack from real artifacts — logs, network captures, or forensic
-data — and maps findings to MITRE ATT&CK.
+data.
 
 ## Write-ups
 
 | Lab | Platform | Category | Focus |
-|-----|----------|----------|-------|
+|-|-|-|-|
 | [Brutus](Brutus-DFIR.md) | HTB | DFIR | SSH brute-force — auth.log & wtmp timeline analysis |
+| [Network Analysis – Malware Compromise](Network-Analysis-Malware-Compromise-SOC.md) | BTLO | SOC | Ursnif -> Dridex infection chain in PCAP, C2 identification |
+| [Log Analysis – Compromised WordPress](Log-Analysis-Compromised-WordPress-IR.md) | BTLO | IR | Plugin exploitation and web shell from Apache access.log |
 
 ## Profiles
 

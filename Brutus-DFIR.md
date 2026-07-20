@@ -12,26 +12,26 @@ A Confluence server was compromised via SSH brute-force. Using `auth.log` and `w
 **Step 1 - Brute-force entry (Tasks 1-2).**
 Filtering `auth.log` for `Failed password` revealed dozens of failures from a single IP against multiple usernames (`admin`, `backup`, `server_adm`, `svc_account`, etc) within seconds - too fast to be manual. An `Accepted password for root` from that same IP marks the successful login: the attacker brute-forced directly into `root`.
 
-![Brute-force failed password burst](imgs/brutus/brutus_attacker_ip.png)
-![Successful root login from attacker IP](imgs/brutus/brutus_attacker_root_initial_access.png)
+![Brute-force failed password burst](imgs/Brutus/brutus_attacker_ip.png)
+![Successful root login from attacker IP](imgs/Brutus/brutus_attacker_root_initial_access.png)
 
 **Step 2 - Interactive session timing (Tasks 3-4).**
 `auth.log` shows two `Accepted password for root` events: the first (06:31:40, session 34) disconnects the same second - the brute-force tool confirming the credential. The second (06:32:44, session 37) is the real manual login. `utmp.py` renders timestamps in the analyst's local timezone, so I ran it with `TZ=UTC`: the interactive session opens at 06:32:45 UTC, one second after session 37's password was accepted.
 
-![Manual root session, auth.log session 37](imgs/brutus/brutus_attacker_root_initial_access_manual.png)
-![wtmp interactive session at 06:32:45 UTC](imgs/brutus/brutus_attacker_established_terminal_session_time.png)
+![Manual root session, auth.log session 37](imgs/Brutus/brutus_attacker_root_initial_access_manual.png)
+![wtmp interactive session at 06:32:45 UTC](imgs/Brutus/brutus_attacker_established_terminal_session_time.png)
 
 **Step 3 - Persistence (Tasks 5-6).**
 After compromise, the attacker created user `cyberjunkie` (`useradd`, UID 1002) and added it to the `sudo` group (`usermod`) - privileged access that survives a root password reset. Maps to MITRE ATT&CK **T1136.001 - Create Account: Local Account**.
 
-![cyberjunkie account creation](imgs/brutus/brutus_attacker_persistance_account.png)
-![MITRE T1136.001 mapping](imgs/brutus/brutus_mitre_mapping.png)
+![cyberjunkie account creation](imgs/Brutus/brutus_attacker_persistance_account.png)
+![MITRE T1136.001 mapping](imgs/Brutus/brutus_mitre_mapping.png)
 
 **Step 4 - Session end + privilege abuse (Tasks 7-8).**
 Session 37 closed at 06:37:24 (~5 min of root activity). The attacker then logged in as `cyberjunkie` and used sudo to read `/etc/shadow` and download a post-exploitation script via `curl`. Sudo commands require authentication, so the full command is captured in `auth.log`.
 
-![First SSH session end 06:37:24](imgs/brutus/brutus_attacker_first_ssh_session_end.png)
-![sudo curl command execution](imgs/brutus/brutus_attacker_command_execution.png)
+![First SSH session end 06:37:24](imgs/Brutus/brutus_attacker_first_ssh_session_end.png)
+![sudo curl command execution](imgs/Brutus/brutus_attacker_command_execution.png)
 
 ## Attack Timeline (UTC)
 
